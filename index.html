@@ -23,7 +23,7 @@
             --paper-deep: #EFE8D6;
             --ink: #2B3A55;
             --ink-soft: #6B5D4A;
-            --ink-faint: #8A7A5E;
+            --ink-faint: #736149;
             --rule-red: rgba(194, 69, 45, 0.55);
             --card-line: rgba(107, 93, 74, 0.18);
             --stamp: #C2452D;
@@ -122,15 +122,16 @@
             position: absolute;
             width: var(--card-w, 220px);
             min-height: var(--card-h, 140px);
-            background-color: var(--paper);
+            border: 1px solid var(--card-line);
+            border-radius: 5px 5px 10px 5px;
+            background: linear-gradient(135deg, transparent 49%, var(--paper-deep) 50%) right bottom / 14px 14px no-repeat, var(--paper);
             box-shadow: var(--card-shadow);
             opacity: 0;
-            transform: rotate(var(--angle, 0deg)) scale(0.8);
+            transform: rotate(var(--angle, 0deg));
             transform-origin: center top;
             transition:
-                transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), /* 弹性人格保留 */
-                opacity var(--dur-short) var(--ease-out),
-                box-shadow var(--dur-short) var(--ease-out);
+                transform var(--dur-short) var(--ease-out),
+                opacity var(--dur-short) var(--ease-out);
             touch-action: none;
             display: flex;
             flex-direction: column;
@@ -144,7 +145,8 @@
             top: 0;
             left: 0;
             right: 0;
-            height: 10px;
+            height: 6px;
+            border-radius: 4px 4px 0 0;
             background: var(--spine, var(--spine-yellow));
         }
 
@@ -155,17 +157,14 @@
 
         @media (hover: hover) {
             .card:hover {
-                transform: translateY(-4px) rotate(var(--angle, 0deg)) scale(1.03);
-                box-shadow: 0 12px 28px rgba(60, 44, 26, 0.2);
+                transform: translateY(-2px) rotate(var(--angle, 0deg));
             }
         }
 
         .card.removing {
             opacity: 0;
-            transform: rotate(var(--rm-angle, 5deg)) scale(0.4);
-            filter: blur(2px);
-            box-shadow: 0 0 0 rgba(60, 44, 26, 0);
-            transition: transform 0.3s var(--ease-in), opacity 0.3s var(--ease-in), box-shadow 0.3s var(--ease-in), filter 0.3s var(--ease-in);
+            transform: translateY(6px) rotate(var(--rm-angle, 5deg)) scale(0.96);
+            transition: transform 0.22s var(--ease-in), opacity 0.22s var(--ease-in);
             pointer-events: none;
         }
 
@@ -207,12 +206,12 @@
             content: '';
             position: absolute;
             left: 12px;
-            top: 46px;
-            width: 11px;
-            height: 11px;
+            top: 64px;
+            width: 8px;
+            height: 8px;
             border-radius: 50%;
             background: var(--bg-color);
-            box-shadow: inset 0 1px 2px rgba(60, 44, 26, 0.3), 0 46px 0 var(--bg-color), 0 47px 0 rgba(60, 44, 26, 0.12);
+            box-shadow: inset 0 1px 2px rgba(60, 44, 26, 0.3), 0 28px 0 var(--bg-color), 0 29px 0 rgba(60, 44, 26, 0.12);
         }
 
         .shape-punch .card-body { padding-left: 36px; }
@@ -247,22 +246,28 @@
         }
 
         .card-close {
-            width: 24px;
-            height: 24px;
+            flex: 0 0 32px;
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            font-family: inherit;
             margin: -4px -6px -4px 0;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            opacity: 0.45;
-            font-size: 17px;
+            opacity: 0.85;
+            font-size: 20px;
             line-height: 1;
             color: var(--ink);
             transition: opacity var(--dur-short) var(--ease-out), background var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
         }
 
-        .card-close:hover {
+        .card-close:hover,
+        .card-close:focus-visible {
             opacity: 1;
             background: rgba(194, 69, 45, 0.12);
             color: var(--stamp);
@@ -346,11 +351,6 @@
             box-shadow: 0 10px 30px rgba(60, 44, 26, 0.18);
             z-index: 10000;
             transition: transform var(--dur-short) var(--ease-out);
-            animation: toolbarIn 0.6s 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
-        }
-
-        @media (max-height: 500px) {
-            .toolbar { display: none; }
         }
 
         .btn {
@@ -400,21 +400,23 @@
         /* --- 弹窗 --- */
         .modal-overlay {
             position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            max-width: none;
+            max-height: none;
+            padding: 16px;
+            border: 0;
+            color: var(--ink);
             background: rgba(43, 34, 22, 0.35);
             backdrop-filter: blur(3px);
             z-index: 20000;
-            display: flex;
             align-items: center;
             justify-content: center;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity var(--dur-short) var(--ease-out);
         }
 
-        .modal-overlay.open {
-            opacity: 1;
-            pointer-events: auto;
+        .modal-overlay[open] {
+            display: flex;
         }
 
         .modal {
@@ -423,15 +425,19 @@
             border-radius: 6px;
             width: 90%;
             max-width: 400px;
+            max-height: calc(100dvh - 32px);
+            overflow-y: auto;
             border-top: 10px solid var(--spine-yellow);
             box-shadow: 0 20px 60px rgba(43, 34, 22, 0.3);
             transform: translateY(20px) scale(0.92);
             transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity var(--dur-short) var(--ease-out);
         }
 
-        .modal-overlay.open .modal {
+        .modal-overlay[open] .modal {
             transform: translateY(0) scale(1);
         }
+
+        .modal-overlay::backdrop { background: transparent; }
 
         .modal h3 {
             margin-bottom: 4px;
@@ -502,6 +508,7 @@
         /* --- 键盘焦点与选区（全站统一微交互） --- */
         .btn:focus-visible,
         .search-box:focus-visible,
+        .card-close:focus-visible,
         .modal-btn:focus-visible,
         .undo-btn:focus-visible,
         .undo-close:focus-visible {
@@ -523,7 +530,7 @@
                 --paper-deep: #241F1A;
                 --ink: #E6DCC8;
                 --ink-soft: #BFB29A;
-                --ink-faint: #938570;
+                --ink-faint: #A39681;
                 --rule-red: rgba(224, 106, 82, 0.5);
                 --card-line: rgba(235, 214, 140, 0.12);
                 --stamp: #D96A4E;
@@ -534,9 +541,10 @@
 
             .modal-overlay { background: rgba(10, 8, 5, 0.5); }
             .search-box { border-color: rgba(235, 214, 140, 0.16); }
-            .search-box::placeholder { color: rgba(230, 220, 200, 0.35); }
+            .search-box::placeholder { color: var(--ink-faint); }
             .btn { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); }
-            .btn-primary { color: #2A1812; }
+            .btn-primary, .modal-btn.confirm { color: #2A1812; }
+            .btn-primary:hover, .modal-btn.confirm:hover { background: #E47F61; color: #2A1812; }
         }
 
         /* --- 空状态 --- */
@@ -635,40 +643,61 @@
         }
 
         /* --- 动画 --- */
-        @keyframes toolbarIn {
-            0% { opacity: 0; transform: translate(-50%, 20px); }
-            100% { opacity: 1; transform: translate(-50%, 0); }
-        }
-
         @keyframes float {
             0%, 100% { transform: translateY(0); }
             50% { transform: translateY(-8px); }
         }
 
-        /* 生成动画 - 弹簧弹出（弹性人格保留） */
-        @keyframes popIn {
-            0% {
-                opacity: 0;
-                transform: rotate(calc(var(--angle, 0deg) - 8deg)) scale(0.3);
-            }
-            55% {
-                opacity: 1;
-                transform: rotate(calc(var(--angle, 0deg) + 2deg)) scale(1.08);
-            }
-            75% {
-                transform: rotate(calc(var(--angle, 0deg) - 1deg)) scale(0.97);
-            }
-            90% {
-                transform: rotate(var(--angle, 0deg)) scale(1.02);
-            }
-            100% {
-                opacity: 1;
-                transform: rotate(var(--angle, 0deg)) scale(1);
-            }
+        @keyframes card-settle {
+            from { opacity: 0; transform: translateY(8px) rotate(var(--angle, 0deg)) scale(0.97); }
         }
 
         .card.pop-in {
-            animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+            animation: card-settle 0.24s var(--ease-out) backwards;
+        }
+
+        @media (max-width: 768px), (max-height: 500px) {
+            #board {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(min(100%, 156px), 1fr));
+                grid-auto-rows: max-content;
+                align-content: start;
+                --board-top: 76px;
+                --board-bottom: max(96px, calc(80px + env(safe-area-inset-bottom)));
+                gap: 16px;
+                padding: var(--board-top) 16px var(--board-bottom);
+                scroll-padding-block: var(--board-top) var(--board-bottom);
+                overflow: hidden auto;
+                overscroll-behavior-y: contain;
+            }
+
+            .card, .card.appear, .card:hover {
+                position: relative;
+                inset: auto !important;
+                width: 100%;
+                min-height: 0;
+                transform: none;
+                cursor: default;
+                touch-action: pan-y;
+            }
+
+            .card { --angle: 0deg !important; }
+            .card.removing { transform: translateY(4px) scale(0.97); }
+            .card.hidden { display: none; }
+            .card-body { padding-bottom: 24px; font-size: 1rem; }
+            .card-head {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) 44px;
+                gap: 0 4px;
+                align-items: center;
+                padding: 12px 8px 4px 14px;
+            }
+            .card-no { grid-row: 1; grid-column: 1; align-self: end; }
+            .card-date { grid-row: 2; grid-column: 1; align-self: start; margin-left: 0; }
+            .card-close { grid-row: 1 / span 2; grid-column: 2; width: 44px; height: 44px; margin: 0; }
+            .search-box, .modal-btn, .undo-btn, .undo-close { min-height: 44px; }
+            .undo-close { min-width: 44px; }
+            .toolbar { bottom: max(12px, env(safe-area-inset-bottom)); }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -682,8 +711,6 @@
     </style>
 </head>
 <body>
-    <div id="board"></div>
-
     <div class="desk-plate" aria-hidden="true">
         <span class="desk-name">心事借阅处</span>
         <span class="desk-sub">HEART LENDING DESK · 自由取阅 · 随手归还</span>
@@ -691,7 +718,7 @@
 
     <div class="search-wrap">
         <svg class="search-icon" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg"><path d="M442.523451 201.280344a241.609739 241.609739 0 0 0-241.243107 241.243107 36.663086 36.663086 0 0 0 36.663086 36.663087 38.496241 38.496241 0 0 0 38.862871-36.663087 163.883996 163.883996 0 0 1 165.71715-163.883995 38.862871 38.862871 0 0 0 0-77.359112z"></path><path d="M1012.634443 958.006445l-231.344074-231.710706A442.156821 442.156821 0 0 0 442.523451 0 442.523451 442.523451 0 0 0 0 442.523451a442.523451 442.523451 0 0 0 442.523451 442.156821 439.957035 439.957035 0 0 0 284.138919-103.389903l230.977444 231.344074a38.862871 38.862871 0 0 0 54.994629-54.627998zM183.315431 700.631579a366.630863 366.630863 0 1 1 256.641604 106.689581 364.064447 364.064447 0 0 1-256.641604-106.689581z"></path></svg>
-        <input type="search" class="search-box" id="searchBox" placeholder="检索卡片" autocomplete="off" />
+        <input type="search" class="search-box" id="searchBox" aria-label="检索卡片" placeholder="检索卡片" autocomplete="off" />
     </div>
 
     <div class="empty-state" id="emptyState">
@@ -704,7 +731,7 @@
     </div>
 
     <!-- 登记台 -->
-    <div class="toolbar">
+    <div class="toolbar" role="group" aria-label="卡片操作">
         <button class="btn btn-primary" id="btnAdd" title="登记一张心事"><svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg"><circle cx="512" cy="512" r="400" fill="currentColor" opacity="0.15"/><path d="M512 312v400M312 512h400" stroke="currentColor" stroke-width="88" stroke-linecap="round" fill="none"/></svg></button>
         <button class="btn" id="btnClear" title="清空目录柜"><svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg"><path d="M96 128h832v64H96z"></path><path d="M672 160h-64V96a32 32 0 0 0-32-32h-128a32 32 0 0 0-32 32v64H352V96a96 96 0 0 1 96-96h128a96 96 0 0 1 96 96zM160 256h64v640H160zM800 256h64v640h-64zM320 256h64v608H320zM480 256h64v608h-64zM640 256h64v608h-64z"></path></svg></button>
         <button class="btn" id="btnRandom" title="随机补充 5 张卡片"><svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg"><rect x="128" y="128" width="768" height="768" rx="140" fill="currentColor" opacity="0.15"/><circle cx="352" cy="352" r="58" fill="currentColor"/><circle cx="672" cy="352" r="58" fill="currentColor"/><circle cx="512" cy="512" r="58" fill="currentColor"/><circle cx="352" cy="672" r="58" fill="currentColor"/><circle cx="672" cy="672" r="58" fill="currentColor"/></svg></button>
@@ -712,37 +739,38 @@
         <button class="btn" id="btnImport" title="导入目录备份"><svg fill="currentColor" viewBox="0 0 1201 1024" xmlns="http://www.w3.org/2000/svg"><path d="M1130.726 590.552c0 47.88-8.23 94.264-23.192 136.908-54.613-159.352-199.75-273.067-371.82-273.067v68.08c0 26.184-14.214 49.376-36.657 61.346-8.978 4.489-19.452 7.481-29.177 7.481-14.215 0-27.681-4.488-39.651-13.466L366.888 372.847c-16.46-12.718-26.185-32.918-26.185-54.613s9.726-41.895 26.185-54.614l263.34-205.735c11.223-8.977 25.437-13.466 39.652-13.466 9.725 0 20.199 2.244 29.177 7.481 22.443 11.222 36.658 35.162 36.658 61.347v68.08c217.705-0.749 395.011 183.29 395.011 409.225z"></path><path d="M982.198 580.875c-26.184 0-47.88 21.695-47.88 47.88v57.606c0 100.997-3.74 181.795-191.52 181.795H359.755c-193.765 0-191.52-86.035-191.52-191.521V437.234c-13.467-150.374 57.605-183.291 143.64-190.025h2.992c26.185 0 47.88-21.695 47.88-47.88 0-26.184-21.695-48.628-47.88-48.628h-2.992v-0.748h-47.88c-105.486 0-191.521 86.035-191.521 191.52v430.922c0 105.486 86.035 191.521 191.52 191.521H837.81c105.486 0 191.52-86.035 191.52-191.52V628.754c0.749-26.185-20.947-47.88-47.132-47.88z"></path></svg></button>
     </div>
     <input type="file" id="fileInput" accept=".json,application/json" hidden />
+    <main id="board" aria-label="心事借阅卡"></main>
 
     <!-- 撤回提示 -->
-    <div class="undo-bar" id="undoBar">
-        <span class="undo-text" id="undoText">已清空所有卡片</span>
+    <div class="undo-bar" id="undoBar" inert>
+        <span class="undo-text" id="undoText" role="status">已清空所有卡片</span>
         <button class="undo-btn" id="btnUndo">撤销</button>
         <button class="undo-close" id="btnUndoClose" title="关闭">×</button>
     </div>
 
     <!-- 登记弹窗 -->
-    <div class="modal-overlay" id="modalOverlay">
+    <dialog class="modal-overlay" id="modalOverlay" aria-labelledby="noteTitle">
         <div class="modal">
             <span class="modal-kicker">HEART LENDING DESK</span>
-            <h3>登记一张心事</h3>
-            <textarea id="noteInput" placeholder="今天想登记点什么？（30 字以内）" maxlength="30"></textarea>
+            <h3 id="noteTitle">登记一张心事</h3>
+            <textarea id="noteInput" aria-label="卡片内容" placeholder="今天想登记点什么？（30 字以内）" maxlength="30" required autofocus></textarea>
             <div class="modal-actions">
                 <button class="modal-btn cancel" id="btnCancel">取消</button>
                 <button class="modal-btn confirm" id="btnConfirm">盖章入册</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <!-- 确认弹窗 -->
-    <div class="modal-overlay" id="confirmOverlay">
+    <dialog class="modal-overlay" id="confirmOverlay" aria-labelledby="confirmTitle">
         <div class="modal">
             <h3 id="confirmTitle">确定操作？</h3>
             <div class="modal-actions">
-                <button class="modal-btn cancel" id="btnConfirmCancel">取消</button>
+                <button class="modal-btn cancel" id="btnConfirmCancel" autofocus>取消</button>
                 <button class="modal-btn confirm" id="btnConfirmOk">确定</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <script>
         // --- 配置与状态（数据结构与 STORAGE_KEY 与旧版完全兼容） ---
@@ -797,7 +825,7 @@
         let confirmResolver = null;
         let undoBarTimer = null;
 
-        let isMobile = window.innerWidth <= 768;
+        const compactBoard = matchMedia('(max-width: 768px), (max-height: 500px)');
 
         // --- 工具函数 ---
         function randomItem(arr) {
@@ -832,7 +860,7 @@
         }
 
         function getInitialCount() {
-            const [min, max] = isMobile ? config.mobileCount : config.desktopCount;
+            const [min, max] = compactBoard.matches ? config.mobileCount : config.desktopCount;
             return randomBetween(min, max);
         }
 
@@ -878,19 +906,14 @@
             const saved = loadNotes();
 
             if (saved) {
-                saved.forEach((note, index) => {
-                    createCard({
-                        ...note,
-                        animateDelay: Math.min(index * 35, 1200)
-                    });
-                });
+                saved.forEach((note) => createCard({ ...note, animate: false }));
             } else {
                 const count = getInitialCount();
                 const notes = [];
                 for (let i = 0; i < count; i++) {
                     const note = createPresetNote();
                     notes.push(note);
-                    createCard({ ...note, animateDelay: Math.min(i * 40, 1200) });
+                    createCard({ ...note, animate: false });
                 }
                 saveNotes(notes);
             }
@@ -898,17 +921,10 @@
             updateEmptyState();
 
             setupControls();
-
-            window.addEventListener('resize', () => {
-                isMobile = window.innerWidth <= 768;
-            });
         }
 
         function getCardSize(shape = '', sizeLabel = '') {
             const size = config.sizes.find(s => s.label === sizeLabel) || config.sizes[1];
-            if (isMobile) {
-                return { w: Math.round(size.w * 0.75), h: Math.round(size.h * 0.75) };
-            }
             return { w: size.w, h: size.h };
         }
 
@@ -919,18 +935,10 @@
             return 'large';
         }
 
-        function getEdgeMargin(w, h) {
-            if (isMobile) {
-                return { marginW: Math.round(w / 4), marginH: Math.round(h / 4) };
-            }
-            return { marginW: 0, marginH: 0 };
-        }
-
         function randomPosition(w, h) {
-            const { marginW, marginH } = getEdgeMargin(w, h);
             return {
-                x: -marginW + Math.random() * (window.innerWidth - w + marginW * 2),
-                y: -marginH + Math.random() * (window.innerHeight - h + marginH * 2)
+                x: Math.random() * Math.max(0, window.innerWidth - w),
+                y: 68 + Math.random() * Math.max(0, window.innerHeight - h - 148)
             };
         }
 
@@ -977,7 +985,7 @@
 
         // --- 创建卡片 ---
         function createCard(options = {}) {
-            const { id, text, x, y, color, shape, size, angle, createdAt, animateDelay = 0 } = options;
+            const { id, text, x, y, color, shape, size, angle, createdAt, animate = true, animateDelay = 0 } = options;
 
             const card = document.createElement('div');
             card.className = 'card';
@@ -985,7 +993,7 @@
             card.dataset.color = color || '';
             card.dataset.shape = shape || '';
             card.dataset.size = size || '';
-            if (shape) card.classList.add(shape);
+            if (shape === 'shape-clip' || shape === 'shape-punch') card.classList.add(shape);
             card.style.setProperty('--angle', `${angle ?? 0}deg`);
             const spineColor = normalizeColor(color) || randomItem(config.colors);
             card.style.setProperty('--spine', spineColor);
@@ -1003,7 +1011,7 @@
                 <div class="card-head">
                     <span class="card-no">NO.${cardNo(id)}</span>
                     <span class="card-date">${dateStamp(createdAt)}</span>
-                    <span class="card-close" title="删除" role="button" aria-label="删除这张卡片">×</span>
+                    <button type="button" class="card-close" title="删除" aria-label="删除这张卡片">×</button>
                 </div>
                 <div class="card-rule"></div>
                 <div class="card-body"></div>
@@ -1026,9 +1034,8 @@
 
             setupInteractions(card);
 
-            requestAnimationFrame(() => {
-                card.classList.add('appear', 'pop-in');
-            });
+            card.classList.add('appear');
+            if (animate) card.classList.add('pop-in');
 
             return card;
         }
@@ -1043,17 +1050,13 @@
 
             card.addEventListener('pointerdown', startDrag);
 
-            closeBtn.addEventListener('pointerdown', (e) => {
-                e.stopPropagation();
-                removeCard(card);
-            });
-
-            card.addEventListener('dblclick', () => removeCard(card));
+            closeBtn.addEventListener('click', () => removeCard(card));
         }
 
         function removeCard(card) {
             if (card.classList.contains('removing')) return;
             const note = noteFromCard(card);
+            const restoreFocus = card.contains(document.activeElement);
             card.classList.remove('pop-in');
             card.style.transition = '';
             card.style.setProperty('--rm-angle', `${(Math.random() - 0.5) * 14}deg`);
@@ -1063,13 +1066,14 @@
                 updateEmptyState();
                 saveAllNotes();
                 pushUndoBatch([note], '已删除 1 张卡片');
+                if (restoreFocus) document.getElementById('btnUndo').focus();
             }, 300);
         }
 
         // --- 拖拽核心 ---
         function startDrag(e) {
             const card = e.currentTarget;
-            if (e.target.classList.contains('card-close')) return;
+            if (compactBoard.matches || e.target.closest('.card-close')) return;
 
             const cardState = state.cardMap.get(card);
             if (!cardState) return;
@@ -1105,15 +1109,16 @@
                 const rect = card.getBoundingClientRect();
                 const winW = window.innerWidth;
                 const winH = window.innerHeight;
-                const { marginW, marginH } = getEdgeMargin(rect.width, rect.height);
+                const maxX = Math.max(0, winW - rect.width);
+                const maxY = Math.max(0, winH - rect.height);
 
                 let finalX = cardState.currentX;
                 let finalY = cardState.currentY;
 
-                if (finalX < -marginW) finalX = -marginW;
-                if (finalX > winW - rect.width + marginW) finalX = winW - rect.width + marginW;
-                if (finalY < -marginH) finalY = -marginH;
-                if (finalY > winH - rect.height + marginH) finalY = winH - rect.height + marginH;
+                if (finalX < 0) finalX = 0;
+                if (finalX > maxX) finalX = maxX;
+                if (finalY < 0) finalY = 0;
+                if (finalY > maxY) finalY = maxY;
 
                 if (finalX !== cardState.currentX || finalY !== cardState.currentY) {
                     card.style.transition = 'left 0.3s ease, top 0.3s ease';
@@ -1142,9 +1147,8 @@
         // --- 登记台控制 ---
         function setupControls() {
             document.getElementById('btnAdd').addEventListener('click', () => {
-                modalOverlay.classList.add('open');
                 noteInput.value = '';
-                setTimeout(() => noteInput.focus(), 100);
+                modalOverlay.showModal();
             });
 
             document.getElementById('btnClear').addEventListener('click', async () => {
@@ -1177,7 +1181,7 @@
                 for (let i = 0; i < 5; i++) {
                     const note = createPresetNote();
                     notes.push(note);
-                    createCard({ ...note, animateDelay: Math.min(i * 60, 400) });
+                    createCard({ ...note, animateDelay: i * 35 });
                 }
                 saveAllNotes();
                 applySearch();
@@ -1217,7 +1221,7 @@ try {
                             const next = () => {
                                 const end = Math.min(i + step, data.length);
                                 for (; i < end; i++) {
-                                    createCard({ ...data[i], animateDelay: Math.min((i % step) * 30, 400) });
+                                    createCard({ ...data[i], animateDelay: Math.min((i % step) * 24, 160) });
                                 }
                                 if (i < data.length) {
                                     requestAnimationFrame(next);
@@ -1239,66 +1243,62 @@ try {
 
             confirmOk.addEventListener('click', () => resolveConfirm(true));
             confirmCancel.addEventListener('click', () => resolveConfirm(false));
+            confirmOverlay.addEventListener('cancel', (e) => {
+                e.preventDefault();
+                resolveConfirm(false);
+            });
             confirmOverlay.addEventListener('click', (e) => {
                 if (e.target === confirmOverlay) resolveConfirm(false);
             });
 
             document.getElementById('btnCancel').addEventListener('click', () => {
-                modalOverlay.classList.remove('open');
+                modalOverlay.close();
             });
 
             document.getElementById('btnConfirm').addEventListener('click', () => {
                 const text = noteInput.value.trim();
-                if (text) {
-                    if (text.length > 30) {
-                        alert('卡片不能超过 30 字');
-                        return;
-                    }
-                    const note = createPresetNote();
-                    note.text = text;
-                    note.id = createId();
-                    note.createdAt = Date.now();
-                    note.size = getSizeForText(text);
+                noteInput.value = text;
+                if (!noteInput.reportValidity()) return;
+                const note = createPresetNote();
+                note.text = text;
+                note.id = createId();
+                note.createdAt = Date.now();
+                note.size = getSizeForText(text);
 
-                    const { w: cardW, h: cardH } = getCardSize(note.shape, note.size);
-                    const cx = window.innerWidth / 2 - cardW / 2;
-                    const cy = window.innerHeight / 2 - cardH / 2;
-                    let posX = Math.max(10, Math.min(window.innerWidth - cardW - 10, cx));
-                    let posY = Math.max(10, Math.min(window.innerHeight - cardH - 80, cy));
-                    for (let i = 0; i < 15; i++) {
-                        const px = cx + (Math.random() * 160 - 80);
-                        const py = cy + (Math.random() * 160 - 80);
-                        const clampedX = Math.max(10, Math.min(window.innerWidth - cardW - 10, px));
-                        const clampedY = Math.max(10, Math.min(window.innerHeight - cardH - 80, py));
-                        if (!overlapsAny(clampedX, clampedY, cardW, cardH)) {
-                            posX = clampedX;
-                            posY = clampedY;
-                            break;
-                        }
+                const { w: cardW, h: cardH } = getCardSize(note.shape, note.size);
+                const cx = window.innerWidth / 2 - cardW / 2;
+                const cy = window.innerHeight / 2 - cardH / 2;
+                let posX = Math.max(10, Math.min(window.innerWidth - cardW - 10, cx));
+                let posY = Math.max(10, Math.min(window.innerHeight - cardH - 80, cy));
+                for (let i = 0; i < 15; i++) {
+                    const px = cx + (Math.random() * 160 - 80);
+                    const py = cy + (Math.random() * 160 - 80);
+                    const clampedX = Math.max(10, Math.min(window.innerWidth - cardW - 10, px));
+                    const clampedY = Math.max(10, Math.min(window.innerHeight - cardH - 80, py));
+                    if (!overlapsAny(clampedX, clampedY, cardW, cardH)) {
+                        posX = clampedX;
+                        posY = clampedY;
+                        break;
                     }
-                    note.x = posX;
-                    note.y = posY;
-
-                    createCard({ ...note, animateDelay: 0 });
-                    saveAllNotes();
-                    applySearch();
                 }
-                modalOverlay.classList.remove('open');
+                note.x = posX;
+                note.y = posY;
+
+                const card = createCard(note);
+                saveAllNotes();
+                applySearch();
+                modalOverlay.close();
+                if (compactBoard.matches && !card.classList.contains('hidden')) {
+                    card.scrollIntoView({ block: 'nearest' });
+                }
             });
 
             modalOverlay.addEventListener('click', (e) => {
-                if (e.target === modalOverlay) modalOverlay.classList.remove('open');
-            });
-
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') {
-                    modalOverlay.classList.remove('open');
-                    resolveConfirm(false);
-                }
+                if (e.target === modalOverlay) modalOverlay.close();
             });
 
             noteInput.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
+                if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
                     e.preventDefault();
                     document.getElementById('btnConfirm').click();
                 }
@@ -1345,7 +1345,7 @@ try {
             if (!batch) return;
 
             batch.notes.forEach((note, index) => {
-                createCard({ ...note, animateDelay: Math.min(index * 35, 800) });
+                createCard({ ...note, animateDelay: Math.min(index * 30, 160) });
             });
             saveAllNotes();
             applySearch();
@@ -1367,11 +1367,16 @@ try {
         function showUndoBar(message) {
             clearTimeout(undoBarTimer);
             undoText.textContent = message;
+            undoBar.inert = false;
             undoBar.classList.add('show');
-            undoBarTimer = setTimeout(() => hideUndoBar(), 6000);
+            undoBarTimer = setTimeout(() => {
+                if (!undoBar.contains(document.activeElement)) hideUndoBar();
+            }, 6000);
         }
 
         function hideUndoBar() {
+            if (undoBar.contains(document.activeElement)) document.getElementById('btnAdd').focus();
+            undoBar.inert = true;
             undoBar.classList.remove('show');
         }
 
@@ -1379,13 +1384,13 @@ try {
             return new Promise(resolve => {
                 confirmResolver = resolve;
                 confirmTitle.textContent = message;
-                confirmOverlay.classList.add('open');
+                confirmOverlay.showModal();
             });
         }
 
         function resolveConfirm(result) {
             if (!confirmResolver) return;
-            confirmOverlay.classList.remove('open');
+            confirmOverlay.close();
             confirmResolver(result);
             confirmResolver = null;
         }
